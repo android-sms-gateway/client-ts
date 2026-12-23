@@ -12,6 +12,9 @@ import {
 
 import { describe, expect, it } from "bun:test";
 
+type UncoveredWebHookEvent = Exclude<WebHookEventType, WebHookPayload['event']>;
+const allWebHookEventsCovered: UncoveredWebHookEvent extends never ? true : never = true;
+
 const smsReceivedFixture: SmsReceivedPayload = {
     messageId: 'msg-sms-1',
     phoneNumber: '+10000000001',
@@ -202,5 +205,135 @@ describe('WebHookPayload', () => {
         const mmsWithoutAttachments: WebHookPayload = { event: WebHookEventType.MmsBatchDownloaded, payload: mmsWithoutAttachmentsPayload };
 
         expect(mmsWithoutAttachments.event).toBe(WebHookEventType.MmsBatchDownloaded);
+    });
+
+    it('message:sent payload narrows to its shape', () => {
+        const webhook: WebHookPayload = {
+            event: WebHookEventType.MessageSent,
+            payload: { messageId: 'msg-out-sent', sentAt: '2026-11-30T11:00:00.000Z' },
+        };
+
+        expect(String(webhook.event)).toBe('message:sent');
+
+        if (webhook.event === WebHookEventType.MessageSent) {
+            expect(webhook.payload.messageId).toBe('msg-out-sent');
+            expect(webhook.payload.sentAt).toBe('2026-11-30T11:00:00.000Z');
+        }
+    });
+
+    it('message:delivered payload narrows to its shape', () => {
+        const webhook: WebHookPayload = {
+            event: WebHookEventType.MessageDelivered,
+            payload: { messageId: 'msg-out-delivered', deliveredAt: '2026-11-30T11:01:00.000Z' },
+        };
+
+        expect(String(webhook.event)).toBe('message:delivered');
+
+        if (webhook.event === WebHookEventType.MessageDelivered) {
+            expect(webhook.payload.messageId).toBe('msg-out-delivered');
+            expect(webhook.payload.deliveredAt).toBe('2026-11-30T11:01:00.000Z');
+        }
+    });
+
+    it('message:failed payload narrows to its shape', () => {
+        const webhook: WebHookPayload = {
+            event: WebHookEventType.MessageFailed,
+            payload: { messageId: 'msg-out-failed', failedAt: '2026-11-30T11:02:00.000Z', error: 'modem busy' },
+        };
+
+        expect(String(webhook.event)).toBe('message:failed');
+
+        if (webhook.event === WebHookEventType.MessageFailed) {
+            expect(webhook.payload.messageId).toBe('msg-out-failed');
+            expect(webhook.payload.failedAt).toBe('2026-11-30T11:02:00.000Z');
+            expect(webhook.payload.error).toBe('modem busy');
+        }
+    });
+
+    it('message:cancelled payload narrows to its shape', () => {
+        const webhook: WebHookPayload = {
+            event: WebHookEventType.MessageCancelled,
+            payload: { messageId: 'msg-out-cancelled', cancelledAt: '2026-11-30T11:03:00.000Z' },
+        };
+
+        expect(String(webhook.event)).toBe('message:cancelled');
+
+        if (webhook.event === WebHookEventType.MessageCancelled) {
+            expect(webhook.payload.messageId).toBe('msg-out-cancelled');
+            expect(webhook.payload.cancelledAt).toBe('2026-11-30T11:03:00.000Z');
+        }
+    });
+
+    it('sms:data-received payload narrows to SmsDataReceivedPayload', () => {
+        const webhook: WebHookPayload = {
+            event: WebHookEventType.SmsDataReceived,
+            payload: smsDataFixture,
+        };
+
+        expect(String(webhook.event)).toBe('sms:data-received');
+
+        if (webhook.event === WebHookEventType.SmsDataReceived) {
+            expect(webhook.payload.messageId).toBe('msg-sms-data-1');
+            expect(webhook.payload.data).toBe('SGVsbG8gZnJvbSB0aGUgZ2F0ZXdheQ==');
+        }
+    });
+
+    it('rejects a message:sent payload missing sentAt', () => {
+        // @ts-expect-error MessageSent payload requires messageId and sentAt
+        const missingSentAt: WebHookPayload = { event: WebHookEventType.MessageSent, payload: { messageId: 'msg-out-sent' } };
+
+        expect(missingSentAt.event).toBe(WebHookEventType.MessageSent);
+    });
+});
+
+describe('WebHookEventType outgoing event names', () => {
+    it('pins the new message:* names byte-exact', () => {
+        expect(String(WebHookEventType.MessageSent)).toBe('message:sent');
+        expect(String(WebHookEventType.MessageDelivered)).toBe('message:delivered');
+        expect(String(WebHookEventType.MessageFailed)).toBe('message:failed');
+        expect(String(WebHookEventType.MessageCancelled)).toBe('message:cancelled');
+    });
+
+    it('retains the legacy sms:* names byte-exact', () => {
+        expect(String(WebHookEventType.SmsSent)).toBe('sms:sent');
+        expect(String(WebHookEventType.SmsDelivered)).toBe('sms:delivered');
+        expect(String(WebHookEventType.SmsFailed)).toBe('sms:failed');
+        expect(String(WebHookEventType.SmsCancelled)).toBe('sms:cancelled');
+    });
+
+    it('keeps each new message:* name distinct from its legacy sms:* name', () => {
+        expect(String(WebHookEventType.MessageSent)).not.toBe(String(WebHookEventType.SmsSent));
+        expect(String(WebHookEventType.MessageDelivered)).not.toBe(String(WebHookEventType.SmsDelivered));
+        expect(String(WebHookEventType.MessageFailed)).not.toBe(String(WebHookEventType.SmsFailed));
+        expect(String(WebHookEventType.MessageCancelled)).not.toBe(String(WebHookEventType.SmsCancelled));
+    });
+
+    it('legacy sms:sent still narrows to its payload shape', () => {
+        const webhook: WebHookPayload = {
+            event: WebHookEventType.SmsSent,
+            payload: { messageId: 'msg-out-1', sentAt: '2026-11-30T10:00:00.000Z' },
+        };
+
+        expect(String(webhook.event)).toBe('sms:sent');
+
+        if (webhook.event === WebHookEventType.SmsSent) {
+            expect(webhook.payload.messageId).toBe('msg-out-1');
+        }
+    });
+
+    it('rejects an unknown message:* event name', () => {
+        // @ts-expect-error only message:sent/delivered/failed/cancelled are valid event names
+        const unknownEvent: WebHookEventType = 'message:sending';
+
+        expect(String(unknownEvent)).toBe('message:sending');
+    });
+
+    it('pins sms:data-received byte-exact', () => {
+        expect(String(WebHookEventType.SmsDataReceived)).toBe('sms:data-received');
+    });
+
+    it('pairs every WebHookEventType member with a WebHookPayload variant (18/18)', () => {
+        expect(Object.keys(WebHookEventType).length).toBe(18);
+        expect(allWebHookEventsCovered).toBe(true);
     });
 });

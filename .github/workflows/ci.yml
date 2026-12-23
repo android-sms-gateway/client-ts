@@ -29,6 +29,10 @@ jobs:
         name: Install dependencies
         run: |
           bun install
+      - id: typecheck
+        name: Typecheck
+        run: |
+          bunx tsc --noEmit -p tsconfig.json
       - id: test
         name: Run test
         run: |
