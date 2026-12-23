@@ -101,7 +101,7 @@ console.log('Message ID:', state.id);
 
 ## 💻 Usage
 
-Beyond sending, the client covers message listing and cancellation, inbox listing (with MMS attachment metadata) and refresh, MMS attachment download by message and part ID, device management, webhooks, settings (get, update, patch), logs, health checks, and the token lifecycle. 
+Beyond sending, the client covers message listing and cancellation, inbox listing (with MMS attachment metadata) and refresh, MMS attachment download by message and part ID, device management, webhooks, settings (get, update, patch), logs, health checks, and the token lifecycle.
 
 See [src/client.ts](https://github.com/android-sms-gateway/client-ts/blob/master/src/client.ts) for the complete method list with signatures and [src/domain.ts](https://github.com/android-sms-gateway/client-ts/blob/master/src/domain.ts) for the type definitions. Webhook payload types live in [src/webhooks.ts](https://github.com/android-sms-gateway/client-ts/blob/master/src/webhooks.ts).
 

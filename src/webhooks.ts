@@ -19,6 +19,20 @@ export type WebHookPayload =
         payload: SmsReceivedPayload;
     } |
     /**
+     * Represents the payload of a webhook event of type `SmsDataReceived`.
+     */
+    {
+        /**
+         * The event type.
+         */
+        event: WebHookEventType.SmsDataReceived;
+
+        /**
+         * The payload of the event.
+         */
+        payload: SmsDataReceivedPayload;
+    } |
+    /**
      * Represents the payload of a webhook event of type `SystemPing`.
      */
     {
@@ -146,6 +160,107 @@ export type WebHookPayload =
          * The event type.
          */
         event: WebHookEventType.SmsCancelled;
+
+        /**
+         * The payload of the event.
+         */
+        payload: {
+            /**
+             * The message ID.
+             */
+            messageId: string;
+
+            /**
+             * The date and time of when the message was cancelled.
+             */
+            cancelledAt: string;
+        };
+    } |
+    /**
+     * Represents the payload of a webhook event of type `MessageSent`.
+     */
+    {
+        /**
+         * The event type.
+         */
+        event: WebHookEventType.MessageSent;
+
+        /**
+         * The payload of the event.
+         */
+        payload: {
+            /**
+             * The message ID.
+             */
+            messageId: string;
+
+            /**
+             * The date and time of when the message was sent.
+             */
+            sentAt: string;
+        };
+    } |
+    /**
+     * Represents the payload of a webhook event of type `MessageDelivered`.
+     */
+    {
+        /**
+         * The event type.
+         */
+        event: WebHookEventType.MessageDelivered;
+
+        /**
+         * The payload of the event.
+         */
+        payload: {
+            /**
+             * The message ID.
+             */
+            messageId: string;
+
+            /**
+             * The date and time of when the message was delivered.
+             */
+            deliveredAt: string;
+        };
+    } |
+    /**
+     * Represents the payload of a webhook event of type `MessageFailed`.
+     */
+    {
+        /**
+         * The event type.
+         */
+        event: WebHookEventType.MessageFailed;
+
+        /**
+         * The payload of the event.
+         */
+        payload: {
+            /**
+             * The message ID.
+             */
+            messageId: string;
+
+            /**
+             * The date and time of when the message failed.
+             */
+            failedAt: string;
+
+            /**
+             * The error message.
+             */
+            error: string;
+        };
+    } |
+    /**
+     * Represents the payload of a webhook event of type `MessageCancelled`.
+     */
+    {
+        /**
+         * The event type.
+         */
+        event: WebHookEventType.MessageCancelled;
 
         /**
          * The payload of the event.

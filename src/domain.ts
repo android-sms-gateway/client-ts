@@ -274,29 +274,62 @@ export enum WebHookEventType {
     SmsReceived = 'sms:received',
 
     /**
+     * Indicates that a data SMS message has been received.
+     */
+    SmsDataReceived = 'sms:data-received',
+
+    /**
      * Indicates that a ping request has been sent.
      */
     SystemPing = 'system:ping',
 
     /**
      * Indicates that an SMS message has been sent.
+     *
+     * @deprecated Use {@link MessageSent} instead.
      */
     SmsSent = 'sms:sent',
 
     /**
      * Indicates that an SMS message has been delivered.
+     *
+     * @deprecated Use {@link MessageDelivered} instead.
      */
     SmsDelivered = 'sms:delivered',
 
     /**
      * Indicates that an SMS message has failed to be sent.
+     *
+     * @deprecated Use {@link MessageFailed} instead.
      */
     SmsFailed = 'sms:failed',
 
     /**
      * Indicates that an SMS message has been cancelled.
+     *
+     * @deprecated Use {@link MessageCancelled} instead.
      */
     SmsCancelled = 'sms:cancelled',
+
+    /**
+     * Indicates that a message has been sent.
+     */
+    MessageSent = 'message:sent',
+
+    /**
+     * Indicates that a message has been delivered.
+     */
+    MessageDelivered = 'message:delivered',
+
+    /**
+     * Indicates that a message has failed to be sent.
+     */
+    MessageFailed = 'message:failed',
+
+    /**
+     * Indicates that a message has been cancelled.
+     */
+    MessageCancelled = 'message:cancelled',
 
     /**
      * Indicates that the application has been started.
